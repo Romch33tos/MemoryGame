@@ -24,34 +24,60 @@ const timeCountEl = document.getElementById('timeCount');
 const comboBadgeEl = document.getElementById('comboBadge');
 const peekBtn = document.getElementById('peekBtn');
 const soundBtn = document.getElementById('soundBtn');
-const bestScoresInfoEl = document.getElementById('bestScoresInfo');
 
 const helpModal = document.getElementById('helpModal');
 const winModal = document.getElementById('winModal');
+const recordsModal = document.getElementById('recordsModal');
+const recordsTableBody = document.getElementById('recordsTableBody');
 
-// Инициализация рекордов
-function loadBestScores() {
-    const scores = JSON.parse(localStorage.getItem('memory_best_scores') || '{}');
-    const diffNames = { easy: 'Легко', medium: 'Средне', hard: 'Сложно' };
-    const parts = [];
-    for (const key of ['easy', 'medium', 'hard']) {
-        if (scores[key]) {
-            parts.push(`${diffNames[key]}: ${scores[key]} ход.`);
-        }
-    }
-    bestScoresInfoEl.textContent = parts.length
-        ? `🏆 Лучшие результаты: ${parts.join(' | ')}`
-        : '🏆 Пока нет рекордов — стань первым!';
+const STORAGE_KEY = 'memory_best_records_v2';
+
+// Работа с таблицей рекордов (сохраняем и ходы, и время)
+function getBestRecords() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 }
 
-function saveBestScore(diff, currentMoves) {
-    const scores = JSON.parse(localStorage.getItem('memory_best_scores') || '{}');
-    if (!scores[diff] || currentMoves < scores[diff]) {
-        scores[diff] = currentMoves;
-        localStorage.setItem('memory_best_scores', JSON.stringify(scores));
-        return true;
+function renderRecordsTable() {
+    const records = getBestRecords();
+    const levels = [
+        { key: 'easy', label: '🌱 Легко (4×3)' },
+        { key: 'medium', label: '⚡ Средне (4×4)' },
+        { key: 'hard', label: '🔥 Сложно (6×4)' }
+    ];
+
+    recordsTableBody.innerHTML = levels.map(lvl => {
+        const rec = records[lvl.key];
+        const movesText = rec?.moves ? `${rec.moves}` : '<span class="empty-val">—</span>';
+        const timeText = rec?.time != null ? formatTime(rec.time) : '<span class="empty-val">—</span>';
+
+        return `
+            <tr>
+                <td>${lvl.label}</td>
+                <td>${movesText}</td>
+                <td>${timeText}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function saveBestScore(diff, currentMoves, currentSeconds) {
+    const records = getBestRecords();
+    const prev = records[diff] || {};
+    let isNewRecord = false;
+
+    if (!prev.moves || currentMoves < prev.moves) {
+        prev.moves = currentMoves;
+        isNewRecord = true;
     }
-    return false;
+
+    if (prev.time == null || currentSeconds < prev.time) {
+        prev.time = currentSeconds;
+        isNewRecord = true;
+    }
+
+    records[diff] = prev;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    return isNewRecord;
 }
 
 // Форматирование времени
@@ -208,8 +234,7 @@ function handleWin() {
         sounds.win();
         launchConfetti();
 
-        const isNewRecord = saveBestScore(currentDifficulty, moves);
-        loadBestScores();
+        const isNewRecord = saveBestScore(currentDifficulty, moves, seconds);
 
         // Расчёт звёзд
         let stars = '⭐⭐⭐';
@@ -245,16 +270,29 @@ document.getElementById('menuBtn').addEventListener('click', () => {
     clearInterval(timerInterval);
     gameScreen.classList.add('hidden');
     welcomeScreen.classList.remove('hidden');
-    loadBestScores();
 });
 
 document.getElementById('winMenuBtn').addEventListener('click', () => {
     winModal.classList.add('hidden');
     gameScreen.classList.add('hidden');
     welcomeScreen.classList.remove('hidden');
-    loadBestScores();
 });
 
+// Модалка рекордов
+document.getElementById('recordsBtn').addEventListener('click', () => {
+    renderRecordsTable();
+    recordsModal.classList.remove('hidden');
+});
+document.getElementById('closeRecordsBtn').addEventListener('click', () => recordsModal.classList.add('hidden'));
+recordsModal.addEventListener('click', (e) => {
+    if (e.target === recordsModal) recordsModal.classList.add('hidden');
+});
+document.getElementById('resetRecordsBtn').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    renderRecordsTable();
+});
+
+// Модалка правил
 document.getElementById('helpBtn').addEventListener('click', () => helpModal.classList.remove('hidden'));
 document.getElementById('closeHelpBtn').addEventListener('click', () => helpModal.classList.add('hidden'));
 helpModal.addEventListener('click', (e) => {
@@ -267,6 +305,3 @@ soundBtn.addEventListener('click', () => {
     const isEnabled = toggleSound();
     soundBtn.textContent = isEnabled ? '🔊' : '🔇';
 });
-
-// Старт при загрузке
-loadBestScores();
