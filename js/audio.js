@@ -1,39 +1,62 @@
 let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const buffers = {};
 
-// Предзагрузка аудиофайлов (.wav)
-const audioFiles = {
-    flip: new Audio('assets/sounds/flip.wav'),
-    match: new Audio('assets/sounds/match.wav'),
-    mismatch: new Audio('assets/sounds/mismatch.wav'),
-    peek: new Audio('assets/sounds/peek.wav'),
-    win: new Audio('assets/sounds/win.wav')
+const soundPaths = {
+    flip: 'assets/sounds/flip.wav',
+    match: 'assets/sounds/match.wav',
+    mismatch: 'assets/sounds/mismatch.wav',
+    peek: 'assets/sounds/peek.wav',
+    win: 'assets/sounds/win.wav'
 };
 
-// Настройка громкости (от 0.0 до 1.0)
-audioFiles.flip.volume = 0.5;
-audioFiles.match.volume = 0.7;
-audioFiles.mismatch.volume = 0.5;
-audioFiles.peek.volume = 0.6;
-audioFiles.win.volume = 0.8;
+const volumes = {
+    flip: 0.5,
+    match: 0.7,
+    mismatch: 0.5,
+    peek: 0.6,
+    win: 0.8
+};
 
-function playSound(name) {
-    if (!soundEnabled) return;
-    const sound = audioFiles[name];
-    if (!sound) return;
+// Загружаем и декодируем все звуки в оперативную память при старте
+async function loadAllSounds() {
+    for (const [name, url] of Object.entries(soundPaths)) {
+        try {
+            const response = await fetch(url);
+            const arrayBuffer = await response.arrayBuffer();
+            buffers[name] = await audioCtx.decodeAudioData(arrayBuffer);
+        } catch (e) {
+            // Если файл не найден, просто пропускаем
+        }
+    }
+}
 
-    // Сбрасываем время, чтобы звук срабатывал при быстрых кликах подряд
-    sound.currentTime = 0;
-    sound.play().catch(() => {
-        // Игнорируем ошибку, если браузер заблокировал автовоспроизведение
-    });
+loadAllSounds();
+
+function playSound(name, startOffset = 0) {
+    if (!soundEnabled || !buffers[name]) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const source = audioCtx.createBufferSource();
+    const gainNode = audioCtx.createGain();
+
+    source.buffer = buffers[name];
+    gainNode.gain.value = volumes[name] ?? 0.6;
+
+    source.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    // startOffset позволяет мгновенно обрезать пустую тишину в начале файла (в секундах)
+    source.start(0, startOffset);
 }
 
 export const sounds = {
-    flip: () => playSound('flip'),
-    match: () => playSound('match'),
-    mismatch: () => playSound('mismatch'),
-    peek: () => playSound('peek'),
-    win: () => playSound('win')
+    // Например, если в flip.wav первые 0.05 сек тишина — укажи 0.05 вторым параметром
+    flip: () => playSound('flip', 0),
+    match: () => playSound('match', 0),
+    mismatch: () => playSound('mismatch', 0),
+    peek: () => playSound('peek', 0),
+    win: () => playSound('win', 0)
 };
 
 export function toggleSound() {
