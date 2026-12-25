@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мемори: Милые Зверята</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Экран приветствия -->
+    <div id="welcomeScreen" class="screen">
+        <div class="welcome-animals">🦊🐼🐨🦁</div>
+        <h1>Мемори: Милые Зверята</h1>
+        <p class="subtitle">Тренируй память и внимательность! Переворачивай карточки и находи одинаковых зверят за меньшее число ходов.</p>
+
+        <div class="difficulty-selector" id="difficultySelector">
+            <button class="diff-btn" data-diff="easy">
+                Легко
+                <span>4 × 3 (6 пар)</span>
+            </button>
+            <button class="diff-btn active" data-diff="medium">
+                Средне
+                <span>4 × 4 (8 пар)</span>
+            </button>
+            <button class="diff-btn" data-diff="hard">
+                Сложно
+                <span>6 × 4 (12 пар)</span>
+            </button>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn" id="startBtn">🎮 Начать игру</button>
+            <button class="btn btn-secondary" id="helpBtn">❓ Правила</button>
+        </div>
+
+        <div class="best-scores" id="bestScoresInfo">
+            Лучший результат: пока нет рекордов
+        </div>
+    </div>
+
+    <!-- Игровой экран -->
+    <div id="gameScreen" class="screen hidden">
+        <div class="game-header">
+            <div class="stats">
+                <div class="stat-item">👣 Ходы: <span id="movesCount">0</span></div>
+                <div class="stat-item">⏱️ Время: <span id="timeCount">00:00</span></div>
+                <div class="combo-badge" id="comboBadge">🔥 Комбо x2!</div>
+            </div>
+            <div class="controls">
+                <button class="icon-btn peek-btn" id="peekBtn" title="Подсмотреть все карточки на 1.5 сек (1 раз за игру)">👀 Подсказка</button>
+                <button class="icon-btn" id="soundBtn" title="Вкл/выкл звук">🔊</button>
+                <button class="icon-btn" id="restartBtn" title="Начать заново">🔄</button>
+                <button class="icon-btn" id="menuBtn" title="В главное меню">🏠</button>
+            </div>
+        </div>
+
+        <div class="board medium" id="board"></div>
+    </div>
+
+    <!-- Модальное окно: Правила -->
+    <div id="helpModal" class="modal-overlay hidden">
+        <div class="modal">
+            <h2>Как играть? 🐾</h2>
+            <ul class="rules-list">
+                <li>👆 <span>Нажимай на карточки, чтобы перевернуть их и увидеть зверька.</span></li>
+                <li>👯 <span>Находи двух одинаковых зверят подряд — они останутся открытыми.</span></li>
+                <li>🔥 <span>Угадывай несколько пар подряд без ошибок, чтобы набить <b>Комбо</b>!</span></li>
+                <li>👀 <span>Раз за игру можно нажать <b>«Подсказка»</b>, чтобы подсмотреть все карты.</span></li>
+            </ul>
+            <button class="btn" id="closeHelpBtn">Всё понятно! 👍</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Победа -->
+    <div id="winModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="stars-display" id="winStars">⭐⭐⭐</div>
+            <h2>Ура! Победа! 🎉</h2>
+            <p class="subtitle" id="winSubtitle">Ты нашёл всех зверят!</p>
+            <div class="win-stats">
+                <div class="win-stat-box">
+                    <span>Сделано ходов</span>
+                    <strong id="winMoves">0</strong>
+                </div>
+                <div class="win-stat-box">
+                    <span>Затрачено время</span>
+                    <strong id="winTime">00:00</strong>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn" id="playAgainBtn">🔄 Играть ещё</button>
+                <button class="btn btn-secondary" id="winMenuBtn">🏠 В меню</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
