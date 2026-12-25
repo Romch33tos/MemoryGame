@@ -34,11 +34,8 @@
 
         <div class="btn-group">
             <button class="btn" id="startBtn">🎮 Начать игру</button>
+            <button class="btn btn-secondary" id="recordsBtn">🏆 Рекорды</button>
             <button class="btn btn-secondary" id="helpBtn">❓ Правила</button>
-        </div>
-
-        <div class="best-scores" id="bestScoresInfo">
-            Лучший результат: пока нет рекордов
         </div>
     </div>
 
@@ -59,6 +56,32 @@
         </div>
 
         <div class="board medium" id="board"></div>
+    </div>
+
+    <!-- Модальное окно: Рекорды -->
+    <div id="recordsModal" class="modal-overlay hidden">
+        <div class="modal">
+            <h2>Твои рекорды 🏆</h2>
+            <p class="subtitle modal-subtitle">Лучшие результаты по каждому уровню</p>
+            
+            <table class="records-table">
+                <thead>
+                    <tr>
+                        <th>Уровень</th>
+                        <th>👣 Ходы</th>
+                        <th>⏱️ Время</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                    <!-- Заполняется через JS -->
+                </tbody>
+            </table>
+
+            <div class="btn-group">
+                <button class="btn" id="closeRecordsBtn">Закрыть 👍</button>
+                <button class="btn btn-secondary btn-small" id="resetRecordsBtn" title="Сбросить все рекорды">🗑️</button>
+            </div>
+        </div>
     </div>
 
     <!-- Модальное окно: Правила -->
