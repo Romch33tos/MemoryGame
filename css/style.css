@@ -561,31 +561,27 @@ h1 {
 
     .controls {
         justify-content: center;
-        gap: 6px;
+        gap: 5px;
         flex-wrap: nowrap;
+        width: 100%;
     }
 
     .icon-btn {
-        padding: 6px 8px;
-        font-size: 0.82rem;
+        padding: 6px 7px;
+        font-size: 0.75rem;
         border-radius: 10px;
         height: 36px;
-        min-width: 36px;
+        gap: 3px;
         justify-content: center;
-        flex: 0 0 auto;
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
     .peek-btn {
-        font-size: 0;
-        padding: 6px 8px;
-        min-width: 36px;
-        width: 36px;
-    }
-
-    .peek-btn::before {
-        content: "👀";
-        font-size: 1rem;
-        line-height: 1;
+        flex: 1.4 1 auto;
+        padding: 6px 6px;
+        font-size: 0.75rem;
+        gap: 2px;
     }
 
     .board {
